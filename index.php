@@ -1,4 +1,5 @@
 <?php 
+session_start();
 include('conexao.php');
 
 ?>
@@ -23,9 +24,9 @@ include('conexao.php');
 
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/js/script.js" defer></script>
-    <script src="assets/js/account.js" defer></script>
-    <script src="assets/js/sessao.js" defer></script>
-    <script src="assets/js/cart.js" defer></script> 
+    <script src="assets/js/cart.js" defer></script>
+    <script src="assets/js/auth.js" defer></script>
+    <script src="assets/js/sessao.js" defer></script> 
 </head>
 <body>
    
@@ -155,7 +156,7 @@ include('conexao.php');
 
                 <label for="senha">Senha</label>
                 <div class="password-wrapper">
-                    <input type="password" id="senha" placeholder="Digite a sua senha" required>
+                    <input type="password" name="senha" id="senha" placeholder="Digite a sua senha" required>
                     <button type="button" class="toggle-password" aria-label="Mostrar/ocultar senha">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor"
                              stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -169,7 +170,7 @@ include('conexao.php');
                 </div>
 
                 <div class="forgot-password">
-                    <a href="cadastroUsuario.html">Não possui uma conta?</a>
+                    <a href="account.php">Não possui uma conta?</a>
                 </div>
 
                 <div class="error-message login-error"></div>

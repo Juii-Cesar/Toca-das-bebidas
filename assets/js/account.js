@@ -119,7 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // valid confirmação de senha
         if (stepIndex === formSteps.length - 1) {
             const senha = form.querySelector('#senha');
             const confirmarSenha = form.querySelector('#confirmar-senha');
@@ -131,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        return true; // se todas as validações passaram
+        return true;
     };
 
     form.addEventListener('click', (e) => {
@@ -153,41 +152,45 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         
         if (validateStep(currentStep)) {
-            // novo usuário
-            const novoUsuario = {
-                nome: document.getElementById('nome').value,
-                email: document.getElementById('email').value,
-                login: document.getElementById('login').value,
-                senha: document.getElementById('senha').value,
-            };
-
-            // busca llista de usuários existentes
-            const usuariosCadastrados = JSON.parse(localStorage.getItem('usuariosCadastrados')) || [];
-
-            // verifica login e-mail exxistente
-            const usuarioExistente = usuariosCadastrados.find(
-                user => user.login === novoUsuario.login || user.email === novoUsuario.email
-            );
-
-            if (usuarioExistente) {
-                showErrorMessage('Login ou e-mail já cadastrado. Por favor, escolha outro.');
-                return;
-            }
-
-            // add usuario lista
-            usuariosCadastrados.push(novoUsuario);
-            localStorage.setItem('usuariosCadastrados', JSON.stringify(usuariosCadastrados));
-
-            // login usuario (recem cadastrado)
-            localStorage.setItem('sessaoAtiva', JSON.stringify({ login: novoUsuario.login }));
-
-            showTopNotification(`Cadastro realizado com sucesso, ${novoUsuario.nome}!`, 'success');
             
-            setTimeout(() => {
-            window.location.href = 'index.php';
-        }, 2500);
-    }
-});
+            const formData = new FormData(form);
+            const submitButton = form.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton.textContent;
+            
+            submitButton.disabled = true;
+            submitButton.textContent = 'Enviando...';
+
+            fetch('cadastroUsuario.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const nome = formData.get('nome'); 
+                    
+                    showTopNotification(`Cadastro realizado com sucesso, ${nome.split(' ')[0]}!`, 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.php';
+                    }, 2500);
+
+                } else {
+                    showErrorMessage(data.message);
+                    
+                    submitButton.disabled = false;
+                    submitButton.textContent = originalButtonText;
+                }
+            })
+            .catch(error => {
+                console.error('Erro no fetch:', error);
+                showErrorMessage('Não foi possível conectar ao servidor. Tente novamente.');
+                
+                submitButton.disabled = false;
+                submitButton.textContent = originalButtonText;
+            });
+        }
+    });
 
     // inicia o formulário
     showStep(currentStep);

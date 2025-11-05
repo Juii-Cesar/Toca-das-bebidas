@@ -1,4 +1,5 @@
 <?php 
+session_start();
 include('conexao.php');
 
 ?>
@@ -25,7 +26,8 @@ include('conexao.php');
     <link rel="stylesheet" href="assets/css/style.css" />
 
     <script src="assets/js/script.js" defer></script>
-    <script src="assets/js/account.js" defer></script>
+    <script src="assets/js/cart.js" defer></script>
+    <script src="assets/js/auth.js" defer></script>
     <script src="assets/js/sessao.js" defer></script>
 </head>
 

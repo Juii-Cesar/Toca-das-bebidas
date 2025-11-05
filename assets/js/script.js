@@ -1,24 +1,29 @@
-// cria notificações de barra no topo html html
+// ============================================
+// script.js - FUNÇÕES GERAIS DO SITE
+// ============================================
+
+// Notificações no topo da página
 function showTopNotification(message, type = 'info') {
     const notificationBar = document.getElementById('top-notification');
     const notificationMessage = document.getElementById('top-notification-message');
     if (!notificationBar || !notificationMessage) return;
+    
     notificationMessage.textContent = message;
     notificationBar.className = `top-notification-bar top-notification-bar--${type}`;
     notificationBar.classList.add('show');
+    
     setTimeout(() => {
         notificationBar.classList.remove('show');
     }, 3000);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    
+    // ===== MENU MOBILE =====
     const menuToggleButton = document.getElementById('mobile-menu-toggle');
-
-    // mostra/esconde o menu e troca o ícone
     const toggleMenu = () => {
         const menuMobile = document.querySelector('.menu-mobile');
         const menuIcon = document.getElementById('mobile-menu-icon-img');
-
         const iconHamburger = 'assets/img/img_reserve/menu_white_36dp.png';
         const iconClose = 'assets/img/img_reserve/close_white_36dp.png';
 
@@ -37,13 +42,12 @@ document.addEventListener('DOMContentLoaded', () => {
         menuToggleButton.addEventListener('click', toggleMenu);
     }
 
-    // troca icons modo escuro
+    // ===== TEMA CLARO/ESCURO =====
     const themeToggleFooterBtn = document.getElementById('theme-toggle-btn');
     const themeToggleMobileBtn = document.getElementById('theme-toggle-btn-mobile');
 
     function updateIconsForTheme() {
         const isDarkMode = document.documentElement.classList.contains('dark-mode');
-
         const loginIcon = document.getElementById('login-icon-header');
         const cartIcon = document.getElementById('cart-icon-header');
         const cardapioIcon = document.getElementById('cardapio-menu-header-mobile');
@@ -73,42 +77,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const toggleTheme = () => {
         document.documentElement.classList.toggle('dark-mode');
-
         if (document.documentElement.classList.contains('dark-mode')) {
             localStorage.setItem('theme', 'dark');
         } else {
             localStorage.removeItem('theme');
         }
-
         updateIconsForTheme();
     };
 
     if (themeToggleFooterBtn) themeToggleFooterBtn.addEventListener('click', toggleTheme);
     if (themeToggleMobileBtn) themeToggleMobileBtn.addEventListener('click', toggleTheme);
-
     updateIconsForTheme();
-});
 
-// login flutuante
-document.addEventListener('DOMContentLoaded', function () {
+    // ===== MODAL DE LOGIN (abrir/fechar) =====
     const modal = document.getElementById('loginModal');
     const openModalBtn = document.getElementById('openModalBtn');
     const openModalBtnMobile = document.getElementById('openModalBtnMobile');
-    const openBtns = [];
-
-    if (openModalBtn) openBtns.push(openModalBtn);
-    if (openModalBtnMobile) openBtns.push(openModalBtnMobile);
-
     const closeBtn = document.querySelector('.close-btn');
     const togglePassword = document.querySelector('.toggle-password');
     const passwordInput = document.getElementById('senha');
 
-    openBtns.forEach(btn => {
-        btn.addEventListener('click', () => modal.classList.remove('hidden'));
-    });
+    // Abrir modal
+    if (openModalBtn) {
+        openModalBtn.addEventListener('click', () => {
+            if (modal) modal.classList.remove('hidden');
+        });
+    }
+    
+    if (openModalBtnMobile) {
+        openModalBtnMobile.addEventListener('click', () => {
+            if (modal) modal.classList.remove('hidden');
+        });
+    }
 
+    // Fechar modal
     if (closeBtn) {
-        closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+        closeBtn.addEventListener('click', () => {
+            if (modal) modal.classList.add('hidden');
+        });
     }
 
     if (modal) {
@@ -117,15 +123,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Mostrar/ocultar senha
     if (togglePassword && passwordInput) {
         togglePassword.addEventListener('click', () => {
             const isPassword = passwordInput.type === 'password';
             passwordInput.type = isPassword ? 'text' : 'password';
         });
     }
-});
 
-document.addEventListener('DOMContentLoaded', () => {
+    // ===== CATEGORIAS DO MENU (cardápio) =====
     const categoryButtons = document.querySelectorAll(".category-btn");
     const menuContainers = document.querySelectorAll(".menu-container");
 
@@ -148,6 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // ===== CONTROLE DE TAMANHO DE FONTE =====
     const increaseFontBtn = document.getElementById('increase-font-btn');
     const decreaseFontBtn = document.getElementById('decrease-font-btn');
     const htmlElement = document.documentElement;
@@ -186,28 +193,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (increaseFontBtn) increaseFontBtn.addEventListener('click', () => changeFontSize('increase'));
     if (decreaseFontBtn) decreaseFontBtn.addEventListener('click', () => changeFontSize('decrease'));
-});
 
-// Carrinho de compras
-function addToCart(productName, productPrice) {
-    let cart = JSON.parse(localStorage.getItem('cart')) || [];
-    const existingItemIndex = cart.findIndex(item => item.name === productName);
-
-    if (existingItemIndex !== -1) {
-        cart[existingItemIndex].quantity += 1;
-    } else {
-        cart.push({ name: productName, quantity: 1, price: productPrice });
-    }
-
-    localStorage.setItem('cart', JSON.stringify(cart));
-    alert(`"${productName}" adicionado ao carrinho!`);
-
-    if (document.getElementById('cartItemsContainer')) {
-        renderCartItems();
-    }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
+    // ===== FILTROS DE PRODUTOS =====
     const filterButtons = document.querySelectorAll('.filters .filter-button');
     const productCards = document.querySelectorAll('.pizza-card');
 
@@ -255,6 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// ===== FUNÇÕES DO CARRINHO (shopcar.php) =====
 function renderCartItems() {
     const cartItemsContainer = document.getElementById('cartItemsContainer');
     const subtotalSpan = document.getElementById('subtotal');
@@ -263,6 +251,8 @@ function renderCartItems() {
     let cart = JSON.parse(localStorage.getItem('cart')) || [];
     let subtotal = 0;
 
+    if (!cartItemsContainer) return;
+
     cartItemsContainer.innerHTML = '';
 
     if (cart.length === 0) {
@@ -270,7 +260,6 @@ function renderCartItems() {
     } else {
         cart.forEach((item, index) => {
             const itemPrice = item.price || 32.90;
-
             subtotal += itemPrice * item.quantity;
 
             const itemHTML = `
@@ -293,8 +282,8 @@ function renderCartItems() {
         });
     }
 
-    subtotalSpan.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
-    totalSpan.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+    if (subtotalSpan) subtotalSpan.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+    if (totalSpan) totalSpan.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
 }
 
 function updateQuantity(index, change) {
@@ -306,58 +295,27 @@ function updateQuantity(index, change) {
         }
         localStorage.setItem('cart', JSON.stringify(cart));
         renderCartItems();
+        if (typeof updateCartIcon === 'function') {
+            updateCartIcon();
+        }
     }
 }
 
 function clearCart() {
     localStorage.removeItem('cart');
     renderCartItems();
+    if (typeof updateCartIcon === 'function') {
+        updateCartIcon();
+    }
 }
 
 function goToPayment() {
     alert("Redirecionando para pagamento...");
 }
 
+// Renderiza carrinho se estiver na página shopcar.php
 document.addEventListener('DOMContentLoaded', function() {
     if (document.getElementById('cartItemsContainer')) {
         renderCartItems();
     }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-    const loginForm = document.querySelector('#loginModal form');
-    if (!loginForm) return;
-
-    const errorMessageDiv = loginForm.querySelector('.login-error');
-    const inputFields = loginForm.querySelectorAll('input');
-
-    if (errorMessageDiv) {
-        inputFields.forEach(input => {
-            input.addEventListener('input', () => {
-                errorMessageDiv.classList.remove('show');
-            });
-        });
-    }
-
-    loginForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-
-        const identificador = loginForm.querySelector('#identificador').value;
-        const senha = loginForm.querySelector('#senha').value;
-        const usuariosCadastrados = JSON.parse(localStorage.getItem('usuariosCadastrados')) || [];
-        const usuarioEncontrado = usuariosCadastrados.find(
-            user => (user.login === identificador || user.email === identificador)
-        );
-
-        if (usuarioEncontrado && usuarioEncontrado.senha === senha) {
-            localStorage.setItem('sessaoAtiva', JSON.stringify({ login: usuarioEncontrado.login }));
-            showTopNotification(`Bem-vindo(a) de volta, ${usuarioEncontrado.nome}!`, 'success');
-            setTimeout(() => window.location.reload(), 2800);
-        } else {
-            if (errorMessageDiv) {
-                errorMessageDiv.textContent = 'Usuário, e-mail ou senha incorretos.';
-                errorMessageDiv.classList.add('show');
-            }
-        }
-    });
 });

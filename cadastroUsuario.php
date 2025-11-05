@@ -1,8 +1,15 @@
-<?php 
+<?php
+session_start(); 
+
+header('Content-Type: application/json');
 include("conexao.php");
 
+$response = [
+    'success' => false,
+    'message' => 'Ocorreu um erro desconhecido.'
+];
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    // captura e limpa os dados
     $email           = trim($_POST['email']);
     $nome            = trim($_POST['nome']);
     $data_nascimento = trim($_POST['data_nascimento']);
@@ -16,41 +23,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $senha           = trim($_POST['senha_hash']);
     $confirmar_senha = trim($_POST['confirmar_senha']);
 
-    // ====================
-    // VALIDAÇÕES
-    // ====================
     if (
         empty($email) || empty($nome) || empty($data_nascimento) || empty($sexo) ||
         empty($nome_materno) || empty($cpf) || empty($celular) || empty($endereco) ||
         empty($login) || empty($senha)
     ) {
-        echo "<p style='color:red;'>Preencha todos os campos obrigatórios!</p>";
+        $response['message'] = 'Preencha todos os campos obrigatórios!';
+        echo json_encode($response);
         exit;
     }
 
     if ($senha !== $confirmar_senha) {
-        echo "<p style='color:red;'>As senhas não coincidem!</p>";
+        $response['message'] = 'As senhas não coincidem!'; 
+        echo json_encode($response);
         exit;
     }
 
-    // ====================
-    // VERIFICA DUPLICIDADES (email, cpf, login)
-    // ====================
     $check = $conn->prepare("SELECT id FROM usuarios WHERE email = ? OR cpf = ? OR login = ?");
     $check->bind_param("sss", $email, $cpf, $login);
     $check->execute();
     $check->store_result();
 
     if ($check->num_rows > 0) {
-        echo "<p style='color:red;'>Já existe um usuário com esse e-mail, CPF ou login!</p>";
+        $response['message'] = 'Já existe um usuário com esse e-mail, CPF ou login!';
         $check->close();
+        echo json_encode($response);
         exit;
     }
     $check->close();
 
-    // ====================
-    // INSERÇÃO
-    // ====================
     $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
 
     $stmt = $conn->prepare("INSERT INTO usuarios 
@@ -58,33 +59,33 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
     if (!$stmt) {
-        die("<p style='color:red;'>Erro na preparação da query: " . $conn->error . "</p>");
+        $response['message'] = 'Erro na preparação da query: ' . $conn->error;
+        echo json_encode($response);
+        exit;
     }
 
     $stmt->bind_param(
         "sssssssssss",
-        $email,
-        $nome,
-        $data_nascimento,
-        $sexo,
-        $nome_materno,
-        $cpf,
-        $celular,
-        $telefone_fixo,
-        $endereco,
-        $login,
-        $senha_hash
+        $email, $nome, $data_nascimento, $sexo, $nome_materno,
+        $cpf, $celular, $telefone_fixo, $endereco, $login, $senha_hash
     );
 
     if ($stmt->execute()) {
-        echo "<p style='color:green;'>Usuário cadastrado com sucesso!</p>";
-        echo "<a href='index.html'>Voltar</a>";
+        $response['success'] = true;
+        $response['message'] = 'Usuário cadastrado com sucesso!';
+        
+        $_SESSION['usuario_id'] = $stmt->insert_id; 
+        $_SESSION['usuario_login'] = $login;
+        $_SESSION['usuario_nome'] = $nome;
+
     } else {
-        echo "<p style='color:red;'>Erro ao cadastrar: " . $stmt->error . "</p>";
+        $response['message'] = 'Erro ao cadastrar: ' . $stmt->error;
     }
 
     $stmt->close();
 }
 
 $conn->close();
+
+echo json_encode($response);
 ?>
